@@ -70,7 +70,6 @@ Important fields:
 title = "Xuesong Li"
 description = "PhD student at the Technical University of Munich."
 favicon = "icons/ultrasound_favicon.ico"
-last_updated = "December 25, 2025"
 
 [author]
 name = "Xuesong Li"
@@ -303,6 +302,7 @@ Study page rules:
 - Each `*.md` file except `README.md` becomes one note.
 - The first `# H1` supplies the title. The first nonempty line or filename serves as a fallback.
 - The first Markdown image supplies an optional thumbnail.
+- The first paragraph supplies the preview text.
 - Search covers titles and full text. Opening a note loads the Markdown reader, including table support.
 
 Recommended image location:
@@ -385,13 +385,10 @@ Deployment workflow:
 The workflow:
 
 1. Installs dependencies
-2. Sets `NEXT_PUBLIC_LAST_UPDATED` from the build date
-3. Runs `npm run build`
-4. Captures visual smoke screenshots
-5. Uploads the `out/` artifact
-6. Deploys to GitHub Pages
-
-The footer displays `NEXT_PUBLIC_LAST_UPDATED` when the site is built in GitHub Actions. If that variable is not available, it falls back to `site.last_updated` in `content/config.toml`.
+2. Runs `npm run build`
+3. Captures visual smoke screenshots
+4. Uploads the `out/` artifact
+5. Deploys to GitHub Pages
 
 The screenshot step is non-blocking. It uploads an artifact named:
 

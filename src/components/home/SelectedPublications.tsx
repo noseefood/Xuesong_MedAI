@@ -13,7 +13,7 @@ export default function SelectedPublications({ publications, title = 'Selected P
   if (!publications.length) return null;
   return (
     <section aria-label={title}>
-      <div className="section-title flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+      <div className="section-title">
         <h2>{title}</h2>
         <Link href={enableOnePageMode ? '/#publications' : '/publications'} prefetch={false}
           className="inline-flex items-center gap-1 font-sans text-[0.95rem] font-medium tracking-normal text-accent hover:underline underline-offset-4">
@@ -27,10 +27,10 @@ export default function SelectedPublications({ publications, title = 'Selected P
           return (
             <li key={pub.id} className="py-5 first:pt-0 last:pb-0">
               <article>
-                <h3 className="text-[1.125rem] leading-snug font-semibold text-primary">
+                <h3 className="text-[1.125rem] leading-snug font-semibold text-balance text-primary">
                   <PaperTitle paper={pub} />
                 </h3>
-                <p className="mt-1 text-[0.965rem] leading-relaxed text-neutral-600">
+                <p className="mt-1 text-[0.965rem] leading-relaxed text-pretty text-neutral-600">
                   <Authors authors={pub.authors} />
                 </p>
                 <p className="mt-0.5 text-[0.95rem] text-neutral-500">

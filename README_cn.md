@@ -75,7 +75,6 @@ src/app/                 Next.js App Router 页面
 title = "Xuesong Li"
 description = "PhD student at the Technical University of Munich."
 favicon = "icons/ultrasound_favicon.ico"
-last_updated = "December 25, 2025"
 
 [author]
 name = "Xuesong Li"
@@ -312,6 +311,7 @@ Study 页面规则：
 - 除 `README.md` 外，每个 `*.md` 文件生成一篇笔记。
 - 标题优先读取第一个 `# H1`，其次取首个非空行或文件名。
 - 笔记有配图时，用第一张 Markdown 图片作缩略图。
+- 列表摘要取正文第一段。
 - 可搜索标题和正文。打开笔记时再加载 Markdown 阅读器，支持表格。
 
 推荐图片存放位置：
@@ -396,13 +396,10 @@ assetPrefix: "/Xuesong_MedAI"
 流程：
 
 1. 安装依赖
-2. 根据构建当天日期设置 `NEXT_PUBLIC_LAST_UPDATED`
-3. 执行 `npm run build`
-4. 截取视觉 smoke screenshots
-5. 上传 `out/` artifact
-6. 部署到 GitHub Pages
-
-页脚会优先显示 GitHub Actions 构建时注入的 `NEXT_PUBLIC_LAST_UPDATED`。如果这个变量不存在，则回退使用 `content/config.toml` 中的 `site.last_updated`。
+2. 执行 `npm run build`
+3. 截取视觉 smoke screenshots
+4. 上传 `out/` artifact
+5. 部署到 GitHub Pages
 
 截图步骤是非阻塞的。它会上传一个 artifact：
 

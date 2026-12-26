@@ -42,7 +42,6 @@ export function generateMetadata(): Metadata {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const config = getConfig();
-  const lastUpdated = process.env.NEXT_PUBLIC_LAST_UPDATED || config.site.last_updated;
 
   return (
     <html lang="en" className={`${serif.variable} ${sans.variable} light`} data-theme="light" suppressHydrationWarning>
@@ -57,7 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           enableOnePageMode={config.features.enable_one_page_mode}
         />
         <main className="flex-1" id="main">{children}</main>
-        <Footer lastUpdated={lastUpdated} />
+        <Footer />
       </body>
     </html>
   );

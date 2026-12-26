@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
-import { ArrowUpRight, Search } from 'lucide-react';
+import { ArrowRight, Search } from 'lucide-react';
 import type { StudyPageConfig } from '@/types/page';
 import type { StudyEntry } from '@/lib/studyIndex';
 import { formatDate, withBasePath } from '@/lib/utils';
@@ -36,41 +36,45 @@ export default function StudyTopicsPage({ config, entries, embedded }: StudyTopi
 
   return (
     <div>
-      <PageHeader title={config.title} description={config.description} embedded={embedded} />
-      <div className="relative max-w-xl">
-        <Search className="absolute top-1/2 left-3.5 -translate-y-1/2 text-neutral-500" size={18} aria-hidden />
-        <input type="search" className="search-field" value={query} onChange={e => setQuery(e.target.value)}
-          aria-label="Search study notes" placeholder="Search study notes" />
-      </div>
-      {topics.length > 1 && (
-        <div className="mt-4 flex flex-wrap gap-1" role="group" aria-label="Filter by topic">
-          {['', ...topics].map(value => (
-            <button type="button" className="filter-button" key={value} aria-pressed={value === topic}
-              onClick={() => setTopic(value)}>{value || 'All'}</button>
-          ))}
+      <div className="mb-6 grid items-end gap-5 md:grid-cols-[1fr_16rem] md:gap-8 [&>header]:mb-0">
+        <PageHeader title={config.title} description={config.description} embedded={embedded} />
+        <div className="relative">
+          <Search className="absolute top-1/2 left-3.5 -translate-y-1/2 text-neutral-500" size={18} aria-hidden />
+          <input type="search" className="search-field" value={query} onChange={e => setQuery(e.target.value)}
+            aria-label="Search study notes" placeholder="Search study notes" />
         </div>
-      )}
-      <p className="mt-7 mb-3 text-sm text-neutral-500 tabular-nums" role="status">
-        {filtered.length} {filtered.length === 1 ? 'note' : 'notes'}
-      </p>
+      </div>
+      <div className={entries.length <= 1 ? 'sr-only' : 'mb-4 flex flex-wrap items-center gap-2'}>
+        {topics.length > 1 && (
+          <div className="flex flex-wrap gap-1" role="group" aria-label="Filter by topic">
+            {['', ...topics].map(value => (
+              <button type="button" className="filter-button" key={value} aria-pressed={value === topic}
+                onClick={() => setTopic(value)}>{value || 'All'}</button>
+            ))}
+          </div>
+        )}
+        <p className="ml-auto text-sm text-neutral-500 tabular-nums" role="status">
+          {filtered.length} {filtered.length === 1 ? 'note' : 'notes'}
+        </p>
+      </div>
       <ul className="divide-y divide-neutral-200 border-y border-neutral-200">
         {filtered.map(entry => (
           <li key={entry.slug}>
             <button type="button" onClick={() => setActive(entry)} aria-haspopup="dialog"
-              className="group flex w-full items-start gap-4 py-6 text-left sm:gap-6">
+              className="group flex w-full items-start gap-3 py-6 text-left sm:gap-6 sm:py-8">
               {entry.thumbnail && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={withBasePath(entry.thumbnail)} alt="" width={100} height={100} loading="lazy"
                   className="aspect-square w-16 shrink-0 rounded-md object-cover sm:w-24" />
               )}
-              <span className="min-w-0 flex-1">
-                <time dateTime={entry.updatedAt} className="text-sm text-neutral-500">{formatDate(entry.updatedAt)}</time>
-                <span className="mt-1 flex items-start justify-between gap-4 text-xl font-semibold text-primary group-hover:text-accent">
-                  <span className="wrap-anywhere">{entry.title}</span>
-                  <ArrowUpRight size={19} className="mt-1 text-accent" aria-hidden />
+              <span className="grid min-w-0 flex-1 items-baseline gap-1.5 sm:grid-cols-[9rem_1fr] sm:gap-x-5">
+                <time dateTime={entry.updatedAt} className="text-sm text-neutral-500 tabular-nums">{formatDate(entry.updatedAt)}</time>
+                <span className="min-w-0">
+                  <span className="block text-xl font-semibold text-balance wrap-anywhere text-primary group-hover:text-accent sm:text-2xl">{entry.title}</span>
+                  {entry.excerpt && <span className="mt-1.5 line-clamp-3 leading-relaxed text-balance wrap-anywhere text-neutral-600">{entry.excerpt}</span>}
                 </span>
-                {entry.excerpt && <span className="mt-2 line-clamp-3 leading-relaxed wrap-anywhere text-neutral-600">{entry.excerpt}</span>}
               </span>
+              <ArrowRight size={19} className="mt-1 self-center text-neutral-500 group-hover:text-accent" aria-hidden />
             </button>
           </li>
         ))}
@@ -81,8 +85,8 @@ export default function StudyTopicsPage({ config, entries, embedded }: StudyTopi
         </p>
       )}
       {active && (
-        <ReaderDialog title={active.title} subtitle={formatDate(active.updatedAt)} onClose={() => setActive(null)}>
-          <div className="overflow-y-auto overscroll-contain px-5 py-6 sm:px-10 sm:py-8" tabIndex={0}>
+        <ReaderDialog variant="note" title={active.title} subtitle={formatDate(active.updatedAt)} onClose={() => setActive(null)}>
+          <div className="note-body overflow-y-auto overscroll-contain" tabIndex={0}>
             <Markdown content={active.content.replace(/^\s*#\s+.+\n/, '')} />
           </div>
         </ReaderDialog>

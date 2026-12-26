@@ -16,7 +16,7 @@ export default function News({ items, title = 'News' }: { items: NewsItem[]; tit
                 ? new Date(date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', timeZone: 'UTC' })
                 : date}
             </time>
-            <p>{content}</p>
+            <p className="text-pretty">{content}</p>
           </li>
         ))}
       </ul>

@@ -35,25 +35,24 @@ function extractFirstImage(md: string): string | undefined {
 }
 
 function extractExcerpt(md: string): string | undefined {
-  const cleaned = md
+  const paragraph = md
     .replace(/^---[\s\S]*?\n---\s*/, ' ')
     .replace(/^>.*$/gm, ' ')
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/`([^`]+)`/g, '$1')
     .replace(/^\s*#+\s+.*$/gm, ' ')
     .replace(/!\[[^\]]*\]\([^)]+\)/g, ' ')
-    .replace(/\[[^\]]+\]\([^)]+\)/g, '$1')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
     .replace(/^\s*[-*+]\s+/gm, '')
     .replace(/^\s*\d+\.\s+/gm, '')
-    .replace(/^\s*\|?[-:\s|]+\|?\s*$/gm, ' ')
+    .replace(/^\|.*$/gm, '')
     .replace(/[|*_~>#]/g, ' ')
     .replace(/<[^>]+>/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+    .trim()
+    .split(/\r?\n\s*\r?\n/, 1)[0];
 
-  if (!cleaned) return undefined;
-  const end = cleaned.search(/[。！？]/);
-  if (end > 40 && end < 180) return cleaned.slice(0, end + 1);
+  if (!paragraph) return undefined;
+  const cleaned = paragraph.replace(/\s+/g, ' ');
   return cleaned.length > 180 ? `${cleaned.slice(0, 180)}…` : cleaned;
 }
 

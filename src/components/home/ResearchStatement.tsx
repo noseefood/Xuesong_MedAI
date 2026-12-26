@@ -11,7 +11,7 @@ export default function ResearchStatement() {
           Intelligent Robotic Ultrasound Systems
         </h2>
         <p className="focus-description">
-          I develop perception, planning, and learning methods for ultrasound-guided imaging and intervention.
+          I develop perception, planning, and learning methods for <span className="whitespace-nowrap">ultrasound-guided</span> imaging and intervention.
         </p>
       </div>
       {/* eslint-disable-next-line @next/next/no-img-element */}
