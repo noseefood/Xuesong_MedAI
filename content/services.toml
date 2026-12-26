@@ -1,18 +1,18 @@
 type = "card"
 title = "Services"
-description = "Professional services and community involvement."
+description = "Peer review for journals and conferences in robotics and medical imaging."
 
 [[items]]
 title = "Reviewer"
-subtitle = "IROS 2023"
-date = "2023"
+subtitle = "TRO, TBME, TMRB, RAL, MICCAI"
+date = "2025"
 
 [[items]]
 title = "Reviewer"
-subtitle = "RAL/IROS 2024/"
+subtitle = "RAL, IROS"
 date = "2024"
 
 [[items]]
 title = "Reviewer"
-subtitle = "TRO/TBME/TMRB/RAL/MICCAI 2025/"
-date = "2025"
+subtitle = "IROS"
+date = "2023"

@@ -1,17 +1,13 @@
-/**
- * Convert folder name like "2026-01-02" to "Jan 2, 2026"
- */
+/** Keep the same month in every time zone and leave custom album names intact. */
 export function formatGalleryDate(folderName: string) {
+  if (!/^\d{4}(?:-\d{2}){0,2}$/.test(folderName)) return folderName;
   const date = new Date(folderName);
-
-  // 防御：如果不是合法日期，直接原样返回
-  if (isNaN(date.getTime())) {
-    return folderName;
-  }
+  if (isNaN(date.getTime())) return folderName;
 
   return date.toLocaleDateString('en-US', {
-    month: 'short',
-    // day: 'numeric',
+    month: folderName.length > 4 ? 'short' : undefined,
+    day: folderName.length > 7 ? 'numeric' : undefined,
+    timeZone: 'UTC',
     year: 'numeric'
   });
 }

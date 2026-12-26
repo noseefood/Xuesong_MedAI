@@ -1,17 +1,13 @@
 'use client';
 
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import type { PointerEvent } from 'react';
-import Image from 'next/image';
-import { Dialog, DialogPanel, DialogTitle, Transition, TransitionChild } from '@headlessui/react';
-import { motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { GalleryPageConfig } from '@/types/page';
-import type { BlogGalleryEntry } from '@/lib/blogGallery';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import type { GalleryPageConfig } from '@/types/page';
+import type { BlogGalleryEntry, BlogGalleryImage } from '@/lib/blogGallery';
 import { cn, withBasePath } from '@/lib/utils';
-import PageHeader from '@/components/ui/PageHeader';
-
 import { formatGalleryDate } from '@/lib/formatDate';
+import PageHeader from '@/components/ui/PageHeader';
+import ReaderDialog from '@/components/ui/ReaderDialog';
 
 interface BlogsGalleryPageProps {
   config: GalleryPageConfig;
@@ -19,237 +15,146 @@ interface BlogsGalleryPageProps {
   embedded?: boolean;
 }
 
-export default function BlogsGalleryPage({ config, entries, embedded = false }: BlogsGalleryPageProps) {
-  const flat = useMemo(() => {
-    const out: Array<{ src: string; alt: string; caption: string; groupLabel: string }> = [];
-    for (const e of entries) {
-      for (const img of e.images) {
-        out.push({ src: img.src, alt: img.filename, caption: img.caption, groupLabel: e.label });
-      }
-    }
-    return out;
-  }, [entries]);
-
-  const [open, setOpen] = useState(false);
-  const [activeIndex, setActiveIndex] = useState<number>(0);
-  const swipeStartX = useRef<number | null>(null);
-
-  const active = flat[activeIndex];
-
-  function openAt(index: number) {
-    setActiveIndex(index);
-    setOpen(true);
-  }
-
-  function close() {
-    setOpen(false);
-  }
-
-  function prev() {
-    setActiveIndex((i) => (i - 1 + flat.length) % flat.length);
-  }
-
-  function next() {
-    setActiveIndex((i) => (i + 1) % flat.length);
-  }
-
-  function handlePointerDown(e: PointerEvent<HTMLDivElement>) {
-    swipeStartX.current = e.clientX;
-  }
-
-  function handlePointerUp(e: PointerEvent<HTMLDivElement>) {
-    if (swipeStartX.current === null || flat.length <= 1) return;
-
-    const deltaX = e.clientX - swipeStartX.current;
-    swipeStartX.current = null;
-
-    if (Math.abs(deltaX) < 50) return;
-    if (deltaX > 0) {
-      prev();
-    } else {
-      next();
-    }
-  }
-
+// Reserve the grid space, but request another month's thumbnails only as it approaches.
+function PhotoGroup({ entry, first, onOpen }: {
+  entry: BlogGalleryEntry;
+  first: boolean;
+  onOpen: (index: number) => void;
+}) {
+  const section = useRef<HTMLElement>(null);
+  const [visible, setVisible] = useState(first);
   useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close();
-      if (e.key === 'ArrowLeft') prev();
-      if (e.key === 'ArrowRight') next();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, flat.length]);
+    if (visible) return;
+    if (!window.IntersectionObserver) {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([item]) => {
+      if (item.isIntersecting) setVisible(true);
+    }, { rootMargin: '320px' });
+    observer.observe(section.current!);
+    return () => observer.disconnect();
+  }, [visible]);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35 }}
-    >
-      <PageHeader
-        title={config.title}
-        description={config.description}
-        embedded={embedded}
-        note="Images are compressed previews for faster loading."
-      />
+    <section ref={section}>
+      <div className="mb-4 flex items-center gap-4">
+        <h2 className="font-serif text-2xl font-medium text-primary">{formatGalleryDate(entry.label)}</h2>
+        <span className="h-px flex-1 bg-neutral-200" aria-hidden />
+        <span className="text-sm text-neutral-500 tabular-nums">
+          {entry.images.length} {entry.images.length === 1 ? 'photo' : 'photos'}
+        </span>
+      </div>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-5 sm:gap-3">
+        {entry.images.map((image, i) => {
+          const feature = i === 0 && entry.images.length > 3;
+          const source = withBasePath(feature ? image.thumbSrc || image.src : image.smallSrc || image.thumbSrc || image.src);
+          return (
+            <a key={image.src} href={withBasePath(image.src)}
+              onClick={e => {
+                if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+                e.preventDefault();
+                onOpen(i);
+              }}
+              className={cn(
+                'gallery-tile group relative aspect-square overflow-hidden rounded-md bg-neutral-100',
+                feature && 'col-span-2 row-span-2'
+              )}
+              aria-label={`Open ${image.caption}, photo ${i + 1}`}
+            >
+              {visible && (
+                // The static sources are sized at build time.
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={source} alt="" width={360} height={360} decoding="async"
+                  loading={first && i === 0 ? 'eager' : 'lazy'}
+                  fetchPriority={first && i === 0 ? 'high' : 'auto'}
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.025]" />
+              )}
+              {!visible && <noscript>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={source} alt="" className="absolute inset-0 h-full w-full object-cover" />
+              </noscript>}
+              <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/75 to-transparent px-3 pt-7 pb-2 text-sm text-white sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100">
+                {image.caption}
+              </span>
+            </a>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
 
-      {entries.length === 0 ? (
-        <div className="text-neutral-600 dark:text-neutral-500">
-          No images found. Put your images under <code className="px-1 py-0.5 bg-neutral-100 dark:bg-neutral-800 rounded">public/{config.directory}/YYYY-MM-DD/</code>.
-        </div>
-      ) : (
-        <div className={cn('grid', embedded ? 'gap-4' : 'gap-6')}>
-          {entries.map((entry, entryIdx) => {
-            const offset = entries.slice(0, entryIdx).reduce((sum, e) => sum + e.images.length, 0);
-            return (
-              <div
-                key={entry.key}
-                className={cn(
-                  'border-t fine-divider',
-                  embedded ? 'pt-4' : 'pt-6'
-                )}
-              >
-                <div className="mb-4 flex items-center gap-3">
-                  <h2 className={cn(embedded ? 'text-lg' : 'text-xl', 'font-serif font-semibold text-primary')}>{formatGalleryDate(entry.label)}</h2>
-                  <div className="band-rule flex-1" aria-hidden="true" />
-                  <span className="font-mono text-xs text-neutral-500 border border-neutral-200 px-2 py-0.5 rounded-full tabular-nums">
-                    {entry.images.length} photo{entry.images.length === 1 ? '' : 's'}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-2 md:grid-cols-6">
-                  {entry.images.map((img, i) => {
-                    const idx = offset + i;
-                    const isFeature = i === 0 && entry.images.length > 3;
-                    return (
-                      <button
-                        key={img.src}
-                        type="button"
-                        onClick={() => openAt(idx)}
-                        className={cn(
-                          'group relative overflow-hidden rounded-md border border-neutral-200/70 bg-white text-left shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-neutral-800 dark:bg-neutral-900/60',
-                          isFeature && 'col-span-2 sm:row-span-2'
-                        )}
-                        aria-label={`${img.caption}, open full size`}
-                      >
-                        <div className="relative aspect-square">
-                          <Image
-                            src={withBasePath(img.thumbSrc ?? img.src)}
-                            alt=""
-                            fill
-                            priority={idx === 0}
-                            sizes={isFeature ? '(max-width: 768px) 66vw, (max-width: 1024px) 50vw, 22vw' : '(max-width: 768px) 33vw, (max-width: 1024px) 16vw, 10vw'}
-                            className="object-cover transition-transform duration-200 group-hover:scale-[1.03]"
-                          />
-                          <span className="absolute inset-x-0 bottom-0 hidden translate-y-full bg-black/55 px-2 py-1.5 text-left text-xs text-white backdrop-blur-sm transition-transform duration-200 group-hover:translate-y-0 sm:block">
-                            {img.caption}
-                          </span>
-                        </div>
-                        <span className="block px-2.5 py-2 text-xs leading-snug text-neutral-600 dark:text-neutral-400 sm:hidden">
-                          {img.caption}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          })}
-        </div>
+function ViewerPhoto({ image }: { image: BlogGalleryImage }) {
+  const [loaded, setLoaded] = useState(false);
+  return (
+    <>
+      {!loaded && image.thumbSrc && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={withBasePath(image.thumbSrc)} alt="" className="absolute inset-0 h-full w-full object-contain" />
       )}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={withBasePath(image.src)} alt={image.caption} onLoad={() => setLoaded(true)}
+        className="absolute inset-0 h-full w-full object-contain" decoding="async" draggable={false} />
+    </>
+  );
+}
 
-      <Transition appear show={open} as={Fragment}>
-        <Dialog as="div" className="relative z-50" onClose={close}>
-          <TransitionChild
-            as={Fragment}
-            enter="ease-out duration-200"
-            enterFrom="opacity-0"
-            enterTo="opacity-100"
-            leave="ease-in duration-150"
-            leaveFrom="opacity-100"
-            leaveTo="opacity-0"
-          >
-            <div className="fixed inset-0 bg-black/70" />
-          </TransitionChild>
+export default function BlogsGalleryPage({ config, entries, embedded }: BlogsGalleryPageProps) {
+  const [active, setActive] = useState<{ group: number; index: number } | null>(null);
+  const swipe = useRef<number | null>(null);
+  const group = active && entries[active.group];
 
-          <div className="fixed inset-0 overflow-y-auto">
-            <div className="flex min-h-full items-center justify-center p-4">
-              <TransitionChild
-                as={Fragment}
-                enter="ease-out duration-200"
-                enterFrom="opacity-0 scale-95"
-                enterTo="opacity-100 scale-100"
-                leave="ease-in duration-150"
-                leaveFrom="opacity-100 scale-100"
-                leaveTo="opacity-0 scale-95"
-              >
-                <DialogPanel className="w-full max-w-5xl overflow-hidden rounded-2xl bg-white dark:bg-neutral-900 shadow-xl border border-neutral-200 dark:border-neutral-800">
-                  <div className="flex items-center justify-between px-4 py-3 border-b border-neutral-200 dark:border-neutral-800">
-                    <div>
-                      <DialogTitle className="text-sm font-semibold text-primary">{active?.groupLabel}</DialogTitle>
-                      <div className="text-xs text-neutral-500">{active?.caption}</div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={close}
-                      className="p-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800"
-                      aria-label="Close"
-                    >
-                      <X className="w-5 h-5" />
-                    </button>
-                  </div>
+  function move(delta: number) {
+    setActive(current => {
+      if (!current) return null;
+      const index = current.index + delta;
+      if (index >= 0 && index < entries[current.group].images.length) return { ...current, index };
+      const group = (current.group + delta + entries.length) % entries.length;
+      return { group, index: delta > 0 ? 0 : entries[group].images.length - 1 };
+    });
+  }
 
-                  <div
-                    className="relative bg-black touch-pan-y select-none"
-                    onPointerDown={handlePointerDown}
-                    onPointerUp={handlePointerUp}
-                    onPointerCancel={() => {
-                      swipeStartX.current = null;
-                    }}
-                  >
-                    <div className="relative w-full aspect-[16/10]">
-                      {active && (
-                        <Image
-                          src={withBasePath(active.src)}
-                          alt={active.caption}
-                          fill
-                          sizes="100vw"
-                          className="object-contain"
-                          priority
-                        />
-                      )}
-                    </div>
+  function endSwipe(e: PointerEvent<HTMLDivElement>) {
+    if (swipe.current === null) return;
+    const dx = e.clientX - swipe.current;
+    swipe.current = null;
+    if (Math.abs(dx) > 50) move(dx < 0 ? 1 : -1);
+  }
 
-                    {flat.length > 1 && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={prev}
-                          className="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/15 hover:bg-white/25 text-white"
-                          aria-label="Previous"
-                        >
-                          <ChevronLeft className="w-6 h-6" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={next}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/15 hover:bg-white/25 text-white"
-                          aria-label="Next"
-                        >
-                          <ChevronRight className="w-6 h-6" />
-                        </button>
-                      </>
-                    )}
-                  </div>
-                </DialogPanel>
-              </TransitionChild>
-            </div>
+  return (
+    <div onKeyDown={e => {
+      if (!active) return;
+      if (e.key === 'ArrowLeft') move(-1);
+      if (e.key === 'ArrowRight') move(1);
+    }}>
+      <PageHeader title={config.title} description={config.description} embedded={embedded} />
+      <div className="space-y-10">
+        {!entries.length && <p>No photos yet.</p>}
+        {entries.map((entry, group) => (
+          <PhotoGroup key={entry.key} entry={entry} first={group === 0}
+            onOpen={index => setActive({ group, index })} />
+        ))}
+      </div>
+      {active && group && (
+        <ReaderDialog title={group.images[active.index].caption}
+          subtitle={`${formatGalleryDate(group.label)} · ${active.index + 1} / ${group.images.length}`}
+          onClose={() => setActive(null)}>
+          <div className="relative h-[70dvh] touch-pan-y bg-black select-none"
+            onPointerDown={e => { swipe.current = e.clientX; }} onPointerUp={endSwipe}
+            onPointerCancel={() => { swipe.current = null; }}>
+            <ViewerPhoto image={group.images[active.index]} key={group.images[active.index].src} />
+            {(entries.length > 1 || group.images.length > 1) && ([-1, 1] as const).map(delta => (
+              <button key={delta} type="button" onClick={() => move(delta)}
+                aria-label={delta < 0 ? 'Previous' : 'Next'}
+                className={cn('absolute top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-2.5 text-white hover:bg-black/80',
+                  delta < 0 ? 'left-3' : 'right-3')}>
+                {delta < 0 ? <ChevronLeft /> : <ChevronRight />}
+              </button>
+            ))}
           </div>
-        </Dialog>
-      </Transition>
-    </motion.div>
+        </ReaderDialog>
+      )}
+    </div>
   );
 }

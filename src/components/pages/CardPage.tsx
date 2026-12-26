@@ -1,55 +1,23 @@
-'use client';
-
-import { motion } from 'framer-motion';
-import { CardPageConfig } from '@/types/page';
+import type { CardPageConfig } from '@/types/page';
 import PageHeader from '@/components/ui/PageHeader';
 
-export default function CardPage({ config, embedded = false }: { config: CardPageConfig; embedded?: boolean }) {
-    return (
-        <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35 }}
-        >
-            <PageHeader title={config.title} description={config.description} embedded={embedded} />
-
-            <div className={`grid ${embedded ? "gap-4" : "gap-6"}`}>
-                {config.items.map((item, index) => (
-                    <motion.div
-                        key={index}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.25, delay: 0.03 * index }}
-                        className={`border-t border-neutral-200 dark:border-neutral-800 ${embedded ? "py-4" : "py-6"} transition-colors duration-200 first:border-t-0 hover:border-accent/40`}
-                    >
-                        <div className="flex justify-between items-start mb-2">
-                            <h2 className={`${embedded ? "text-lg" : "text-xl"} font-semibold text-primary`}>{item.title}</h2>
-                            {item.date && (
-                                <span className="font-mono text-xs text-neutral-500 border border-neutral-200 px-2 py-0.5 rounded-full tabular-nums">
-                                    {item.date}
-                                </span>
-                            )}
-                        </div>
-                        {item.subtitle && (
-                            <p className={`${embedded ? "text-sm" : "text-base"} text-accent font-medium mb-3`}>{item.subtitle}</p>
-                        )}
-                        {item.content && (
-                            <p className={`${embedded ? "text-sm" : "text-base"} text-neutral-600 dark:text-neutral-500 leading-relaxed`}>
-                                {item.content}
-                            </p>
-                        )}
-                        {item.tags && (
-                            <div className="flex flex-wrap gap-2 mt-4">
-                                {item.tags.map(tag => (
-                                    <span key={tag} className="text-xs text-neutral-500 px-2 py-1 rounded-full border border-neutral-200 dark:border-neutral-800">
-                                        {tag}
-                                    </span>
-                                ))}
-                            </div>
-                        )}
-                    </motion.div>
-                ))}
+export default function CardPage({ config, embedded }: { config: CardPageConfig; embedded?: boolean }) {
+  return (
+    <div>
+      <PageHeader title={config.title} description={config.description} embedded={embedded} />
+      <ul className="divide-y divide-neutral-200 border-y border-neutral-200">
+        {config.items.map((item, index) => (
+          <li key={index} className="flex items-baseline gap-6 py-6 sm:gap-12">
+            {item.date && <span className="text-base text-accent tabular-nums">{item.date}</span>}
+            <div className="grid grow items-baseline gap-1.5 sm:grid-cols-[10rem_1fr]">
+              <h2 className="font-serif text-2xl font-medium text-primary">{item.title}</h2>
+              {item.subtitle && <p className="text-lg text-neutral-600">{item.subtitle}</p>}
+              {item.content && <p className="leading-relaxed sm:col-span-2">{item.content}</p>}
+              {item.tags && <p className="text-sm text-neutral-500 sm:col-span-2">{item.tags.join(' · ')}</p>}
             </div>
-        </motion.div>
-    );
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }

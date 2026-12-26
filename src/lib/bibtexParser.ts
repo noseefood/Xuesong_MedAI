@@ -3,6 +3,7 @@ import path from 'path';
 import { resolveTopic } from './topics';
 import { Publication, PublicationType, ResearchArea } from '@/types/publication';
 import { getConfig } from './config';
+import { optimizedImage, withBasePath } from './utils';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const bibtexParse = require('bibtex-parse-js');
@@ -64,18 +65,18 @@ export function parseBibTeX(bibtexContent: string): Publication[] {
 
     // Parse preview field (remove braces if present)
     const previewFilename = tags.preview?.replace(/[{}]/g, '');
-    const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
     // A web-sized copy in public/publications-thumbs/<name>.jpg is used when present;
     // the full-size file in public/publications/ stays the source and the fallback.
     const thumbFilename = previewFilename ? previewFilename.replace(/\.[^.]+$/, '') + '.jpg' : undefined;
     const hasThumb = thumbFilename
       ? fs.existsSync(path.join(process.cwd(), 'public', 'publications-thumbs', thumbFilename))
       : false;
-    const preview = previewFilename
-      ? (hasThumb
-        ? `${basePath}/publications-thumbs/${encodeURIComponent(thumbFilename!)}`
-        : `${basePath}/publications/${encodeURIComponent(previewFilename)}`).replace(/\/+/g, '/')
+    const figure = previewFilename
+      ? withBasePath(`publications/${encodeURIComponent(previewFilename)}`)
       : undefined;
+    const preview = hasThumb && thumbFilename
+      ? optimizedImage(`publications-thumbs/${encodeURIComponent(thumbFilename)}`, 480)
+      : figure;
 
     // Create publication object
     const publication: Publication = {
@@ -104,6 +105,7 @@ export function parseBibTeX(bibtexContent: string): Publication[] {
       description: cleanBibTeXString(tags.description || tags.note),
       selected,
       preview,
+      figure,
 
       // Store original BibTeX (excluding custom fields)
       bibtex: reconstructBibTeX(entry, ['selected', 'preview', 'description', 'keywords', 'code', 'theme']),

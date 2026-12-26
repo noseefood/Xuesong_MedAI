@@ -1,31 +1,15 @@
-import { cn } from '@/lib/utils';
-
 interface PageHeaderProps {
   title: string;
   description?: string;
   embedded?: boolean;
-  note?: string;
-  className?: string;
 }
 
-export default function PageHeader({ title, description, embedded = false, note, className }: PageHeaderProps) {
+export default function PageHeader({ title, description, embedded }: PageHeaderProps) {
+  const Heading = embedded ? 'h2' : 'h1';
   return (
-    <div className={cn(embedded ? 'mb-5' : 'mb-8', className)}>
-      <div className="mb-3 flex items-center gap-3">
-        <span className="band-dash" aria-hidden="true" />
-        <span className="eyebrow text-accent">
-          Research Archive
-        </span>
-      </div>
-      <h1 className={cn(embedded ? 'text-2xl' : 'text-4xl', 'font-serif font-bold leading-tight text-primary mb-3')}>
-        {title}
-      </h1>
-      {description && (
-        <p className={cn(embedded ? 'text-base' : 'text-lg', 'text-neutral-600 dark:text-neutral-500 max-w-2xl leading-relaxed')}>
-          {description}
-        </p>
-      )}
-      {note && <p className="mt-3 text-xs text-neutral-500 dark:text-neutral-400">{note}</p>}
-    </div>
+    <header className="mb-7 sm:mb-9">
+      <Heading className={embedded ? 'section-title' : 'page-title'}>{title}</Heading>
+      {description && <p className="mt-2 text-pretty text-lg leading-relaxed text-neutral-600">{description}</p>}
+    </header>
   );
 }

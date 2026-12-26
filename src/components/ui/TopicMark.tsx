@@ -1,13 +1,10 @@
-import { cn } from '@/lib/utils';
 import { TOPICS, type Topic } from '@/lib/topics';
 
-// Deck-style marker: a small filled square in the topic hue, then a mono label.
-export default function TopicMark({ topic, className }: { topic: Topic; className?: string }) {
-  const t = TOPICS[topic];
+export default function TopicMark({ topic }: { topic: Topic }) {
   return (
-    <span className={cn('eyebrow inline-flex items-center gap-2', t.text, className)}>
-      <span className={cn('h-2 w-2 shrink-0', t.dot)} aria-hidden="true" />
-      {t.label}
+    <span className="inline-flex items-center gap-2">
+      <span className={`size-1.5 rounded-full ${TOPICS[topic].dot}`} aria-hidden />
+      {TOPICS[topic].label}
     </span>
   );
 }

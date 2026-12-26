@@ -2,9 +2,9 @@
 
 Put one markdown file per topic in this folder.
 
-- The Study page will list all `*.md` files here.
-- It will automatically use the **first image** in each markdown file as the thumbnail.
-- If a markdown file does not include an image, the page will use `/study-assets/diffusion/test1.png` as the default thumbnail.
+- The Study page lists all `*.md` files here except `README.md`.
+- If a note has an image, the first Markdown image becomes its thumbnail.
+- Search covers titles and full text. The reader supports Markdown tables.
 
 Example:
 

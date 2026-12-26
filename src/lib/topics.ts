@@ -1,18 +1,16 @@
 // Research topics used to colour publications. The three hues follow the
 // TUM CAMP deck system: blue = ultrasound imaging, purple = learning,
-// gold = robotics. Labels reuse the words of the Research Focus panel.
+// gold = robotics.
 
 export type Topic = 'ultrasound' | 'learning' | 'robotics';
 
 export const TOPICS: Record<Topic, {
   label: string;
-  text: string;   // label colour
-  dot: string;    // marker fill
-  border: string; // hairline in the topic hue
+  dot: string;
 }> = {
-  ultrasound: { label: 'Ultrasound', text: 'text-accent', dot: 'bg-accent-marker', border: 'border-accent-marker' },
-  learning:   { label: 'Learning',   text: 'text-iris',   dot: 'bg-iris-marker',   border: 'border-iris-marker' },
-  robotics:   { label: 'Robotics',   text: 'text-gold',   dot: 'bg-gold-marker',   border: 'border-gold-marker' },
+  ultrasound: { label: 'Ultrasound', dot: 'bg-accent' },
+  learning:   { label: 'Learning',   dot: 'bg-iris' },
+  robotics:   { label: 'Robotics',   dot: 'bg-gold' },
 };
 
 export const TOPIC_ORDER: Topic[] = ['ultrasound', 'learning', 'robotics'];

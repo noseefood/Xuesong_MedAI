@@ -1,14 +1,11 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Disclosure } from '@headlessui/react';
-import { Bars3Icon, XMarkIcon } from '@heroicons/react/24/outline';
-import { cn } from '@/lib/utils';
+import { Menu, X } from 'lucide-react';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
-import { SiteConfig } from '@/lib/config';
+import type { SiteConfig } from '@/lib/config';
 
 interface NavigationProps {
   items: SiteConfig['navigation'];
@@ -18,223 +15,89 @@ interface NavigationProps {
 
 export default function Navigation({ items, siteTitle, enableOnePageMode }: NavigationProps) {
   const pathname = usePathname();
-  const [scrolled, setScrolled] = useState(false);
   const [activeHash, setActiveHash] = useState('');
+  const [open, setOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const header = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const handleScroll = () => {
-      const isScrolled = window.scrollY > 20;
-      setScrolled(isScrolled);
+    if (!open) return;
+    const dismiss = (event: PointerEvent) => {
+      if (!header.current?.contains(event.target as Node)) setOpen(false);
     };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    document.addEventListener('pointerdown', dismiss);
+    return () => document.removeEventListener('pointerdown', dismiss);
+  }, [open]);
 
   useEffect(() => {
-    if (enableOnePageMode) {
-      // Set initial hash on client-side to avoid hydration mismatch
-      setActiveHash(window.location.hash);
-      const handleHashChange = () => setActiveHash(window.location.hash);
-      window.addEventListener('hashchange', handleHashChange);
-
-      // Scroll Spy Logic
-      const observerCallback = (entries: IntersectionObserverEntry[]) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            // Update active hash based on intersecting section
-            const id = entry.target.id;
-            // Only update if we are not currently scrolling to a target (optional refinement, 
-            // but for now simple intersection is enough, we might want to debounce or check intersection ratio)
-            // We use history.replaceState to update URL without jumping or window.location.hash which might jump
-            // But for the nav highlighting, we just need to update local state if we want it to be responsive
-            // However, the requirement says "nav bar did not change". 
-            // Let's update the activeHash state.
-            setActiveHash(id === 'about' ? '' : `#${id}`);
-          }
-        });
-      };
-
-      const observerOptions = {
-        root: null,
-        rootMargin: '-20% 0px -60% 0px', // Adjust these margins to trigger when section is roughly in view
-        threshold: 0
-      };
-
-      const observer = new IntersectionObserver(observerCallback, observerOptions);
-
-      // Observe all sections
-      items.forEach(item => {
-        if (item.type === 'page') {
-          const element = document.getElementById(item.target);
-          if (element) observer.observe(element);
+    if (!enableOnePageMode) return;
+    const updateHash = () => setActiveHash(window.location.hash);
+    updateHash();
+    window.addEventListener('hashchange', updateHash);
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          const id = entry.target.id;
+          setActiveHash(id === 'about' ? '' : `#${id}`);
         }
-      });
-
-      return () => {
-        window.removeEventListener('hashchange', handleHashChange);
-        observer.disconnect();
-      };
-    }
+      }
+    }, { rootMargin: '-20% 0px -60% 0px' });
+    items.forEach(item => {
+      const section = document.getElementById(item.target);
+      if (section) observer.observe(section);
+    });
+    return () => {
+      window.removeEventListener('hashchange', updateHash);
+      observer.disconnect();
+    };
   }, [enableOnePageMode, items]);
 
   return (
-    <Disclosure as="nav" className="fixed top-0 left-0 right-0 z-50">
-      {({ open }) => (
-        <>
-          <motion.div
-            initial={{ y: -100 }}
-            animate={{ y: 0 }}
-            transition={{ duration: 0.6 }}
-            className={cn(
-              'transition-all duration-300 ease-out',
-              scrolled
-                ? 'bg-background/85 backdrop-blur-xl border-b border-neutral-200/70 shadow-[0_8px_24px_-16px_rgba(10,39,64,0.35)]'
-                : 'bg-transparent'
-            )}
-          >
-            {/* Transition band on the top edge: blue -> purple -> gold */}
-            <div className="band h-[3px]" aria-hidden="true" />
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="flex justify-between items-center h-16 lg:h-20">
-                {/* Logo/Name */}
-                <motion.div
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="flex-shrink-0"
-                >
-                  <Link
-                    href="/"
-                    className="text-xl lg:text-2xl font-serif font-semibold text-primary hover:text-accent transition-colors duration-200"
-                  >
-                    {siteTitle}
-                  </Link>
-                </motion.div>
-
-                {/* Desktop Navigation */}
-                <div className="hidden lg:block">
-                  <div className="ml-10 flex items-center space-x-8">
-                    <div className="flex items-baseline space-x-8">
-                      {items.map((item) => {
-                        const isActive = enableOnePageMode
-                          ? activeHash === `#${item.target}` || (!activeHash && item.target === 'about')
-                          : (item.href === '/'
-                            ? pathname === '/'
-                            : pathname.startsWith(item.href));
-
-                        const href = enableOnePageMode
-                          ? `/#${item.target}`
-                          : item.href;
-
-                        return (
-                          <Link
-                            key={item.title}
-                            href={href}
-                            prefetch={true}
-                            onClick={() => enableOnePageMode && setActiveHash(`#${item.target}`)}
-                            className={cn(
-                              'relative px-3 py-2 text-sm font-medium transition-colors duration-200',
-                              isActive
-                                ? 'text-accent'
-                                : 'text-neutral-600 hover:text-accent'
-                            )}
-                          >
-                            <span className="relative z-10">{item.title}</span>
-                            {isActive && (
-                              <motion.div
-                                layoutId="activeTab"
-                                className="absolute inset-x-3 bottom-0.5 h-px bg-accent"
-                                initial={false}
-                                transition={{
-                                  type: 'spring',
-                                  stiffness: 500,
-                                  damping: 30
-                                }}
-                              />
-                            )}
-                          </Link>
-                        );
-                      })}
-                    </div>
-                    <ThemeToggle />
-                  </div>
-                </div>
-
-                {/* Mobile menu button and theme toggle */}
-                <div className="lg:hidden flex items-center space-x-2">
-                  <ThemeToggle />
-                  <Disclosure.Button className="inline-flex items-center justify-center p-2 rounded-md text-neutral-600 hover:text-primary hover:bg-neutral-100 dark:hover:bg-neutral-800 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-accent transition-colors duration-200">
-                    <span className="sr-only">Open main menu</span>
-                    <motion.div
-                      animate={{ rotate: open ? 180 : 0 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      {open ? (
-                        <XMarkIcon className="block h-6 w-6" aria-hidden="true" />
-                      ) : (
-                        <Bars3Icon className="block h-6 w-6" aria-hidden="true" />
-                      )}
-                    </motion.div>
-                  </Disclosure.Button>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Mobile Navigation Menu */}
-          <AnimatePresence>
-            {open && (
-              <Disclosure.Panel static>
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.3 }}
-                  className="lg:hidden bg-background/95 backdrop-blur-xl border-b border-neutral-200/50 shadow-lg"
-                >
-                  <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
-                    {items.map((item, index) => {
-                      const isActive = enableOnePageMode
-                        ? (item.href === '/' ? pathname === '/' && !activeHash : activeHash === `#${item.target}`)
-                        : (item.href === '/'
-                          ? pathname === '/'
-                          : pathname.startsWith(item.href));
-
-                      const href = enableOnePageMode
-                        ? (item.href === '/' ? '/' : `/#${item.target}`)
-                        : item.href;
-
-                      return (
-                        <motion.div
-                          key={item.title}
-                          initial={{ opacity: 0, x: -20 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          transition={{ delay: index * 0.1 }}
-                        >
-                          <Disclosure.Button
-                            as={Link}
-                            href={href}
-                            prefetch={true}
-                            onClick={() => enableOnePageMode && setActiveHash(item.href === '/' ? '' : `#${item.target}`)}
-                            className={cn(
-                              'block px-3 py-2 rounded-md text-base font-medium transition-all duration-200',
-                              isActive
-                                ? 'text-accent bg-accent-soft border-l-4 border-accent'
-                                : 'text-neutral-600 hover:text-accent hover:bg-neutral-50'
-                            )}
-                          >
-                            {item.title}
-                          </Disclosure.Button>
-                        </motion.div>
-                      );
-                    })}
-                  </div>
-                </motion.div>
-              </Disclosure.Panel>
-            )}
-          </AnimatePresence>
-        </>
-      )}
-    </Disclosure>
+    <header
+      ref={header}
+      className="sticky top-0 z-40 border-b border-neutral-200 bg-background"
+      onBlur={e => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}
+      onKeyDown={e => {
+        if (open && e.key === 'Escape') {
+          setOpen(false);
+          menuButton.current?.focus();
+        }
+      }}
+    >
+      <div className="site-width flex h-16 items-center gap-2 md:h-[4.75rem]">
+        <Link href="/" prefetch={false} onClick={() => setOpen(false)} className="wordmark mr-auto">
+          <svg width="33" height="33" viewBox="0 0 36 36" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M12 3.5a11 11 0 0 0 12 0M12 8a14 14 0 0 0 12 0l10 17a26 26 0 0 1-32 0Z" />
+            <path d="M9.8 15c5.8 4 10.6-2 17-.6M7.4 19.5c8.8 4.7 12.1-3.8 22.2-.2M5 23.8c10.2 6.7 16-4.1 26.4-.2" strokeWidth="1.35" />
+          </svg>
+          <span>{siteTitle}</span>
+        </Link>
+        <div className="order-2 flex items-center md:ml-6 md:border-l md:border-neutral-200 md:pl-5">
+          <ThemeToggle />
+          <button type="button" ref={menuButton} className="icon-link md:hidden"
+            aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open}
+            aria-controls="primary-nav" onClick={() => setOpen(!open)}>
+            {open ? <X size={21} /> : <Menu size={21} />}
+          </button>
+        </div>
+        <nav className="primary-nav" aria-label="Main" id="primary-nav" data-open={open}>
+          {items.map(item => {
+            const anchored = enableOnePageMode && item.type !== 'link';
+            const hash = item.href === '/' ? '' : `#${item.target}`;
+            const active = anchored ? activeHash === hash : pathname === item.href || pathname === item.href + '/';
+            return (
+              <Link key={item.target} href={anchored ? '/' + hash : item.href} prefetch={false}
+                aria-current={active ? 'page' : undefined}
+                onClick={() => {
+                  setOpen(false);
+                  if (anchored) setActiveHash(hash);
+                }}>
+                {item.title}
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
+    </header>
   );
 }

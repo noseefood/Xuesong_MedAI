@@ -118,7 +118,11 @@ public/icons/
 - 鼠标悬停头像：`public/icons/xuesong_icon_US.png`
 - 逻辑位置：`src/components/home/Profile.tsx`
 
-Research Interests 从 `content/about.toml` 读取，并显示为小标签。
+研究方向从 `content/about.toml` 读取。桌面端显示为列表，小屏设备可点击展开。
+
+首次访问默认使用白天模式。访客可在顶部选择白天、夜间或跟随系统。浏览器允许本地存储时，网站会记住选择。
+
+`npm run dev` 和 `npm run build` 会先运行 `scripts/prepare-images.mjs`，为头像和缩略图生成适合页面显示的 WebP 文件，保留原图。生成目录 `public/optimized/` 已加入 Git 忽略列表。开发期间替换图片后，请重启开发服务器。
 
 ## Publications / 论文页面
 
@@ -149,7 +153,7 @@ code={https://github.com/example/repo}
 preview={my_preview.png}
 ```
 
-网站会自动生成 GitHub Pages 下的访问路径：
+可将同名的 JPEG 缩略图放到 `public/publications-thumbs/my_preview.jpg`。构建时会自动生成更小的 WebP 预览图，访客点击后可打开下方路径中的原图。
 
 ```text
 /Xuesong_MedAI/publications/my_preview.png
@@ -219,8 +223,8 @@ Florence(12).jpg -> Florence-0012.jpg
 
 - 按文件夹分组
 - 日期文件夹按最新优先排序
-- 每组第一张图作为较大的 featured tile
-- 如果存在 `public/blogs-thumbs/` 中的对应缩略图，优先加载缩略图
+- 每组至少有四张照片时，放大显示第一张图
+- 滚动接近下一组时才加载该组照片，优先使用从 `public/blogs-thumbs/` 中生成的小尺寸 WebP 缩略图
 - 点击图片打开 lightbox
 - 支持上一张/下一张按钮
 - 支持键盘左右键和 `Esc`
@@ -305,11 +309,10 @@ Notes and references go here.
 
 Study 页面规则：
 
-- 每个 `*.md` 文件生成一个 note。
-- 标题优先读取第一个 `# H1`；没有 H1 时使用文件名。
-- 缩略图自动取 Markdown 中出现的第一张图片。
-- 点击 note 会弹出阅读 modal。
-- 桌面端有一个轻量的 notebook summary panel。
+- 除 `README.md` 外，每个 `*.md` 文件生成一篇笔记。
+- 标题优先读取第一个 `# H1`，其次取首个非空行或文件名。
+- 笔记有配图时，用第一张 Markdown 图片作缩略图。
+- 可搜索标题和正文。打开笔记时再加载 Markdown 阅读器，支持表格。
 
 推荐图片存放位置：
 

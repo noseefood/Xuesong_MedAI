@@ -15,11 +15,18 @@ export function withBasePath(src: string): string {
   return `${BASE_PATH}/${src.replace(/^\/+/, '')}`;
 }
 
+// Matches the names produced in scripts/prepare-images.mjs.
+export function optimizedImage(src: string, width: number): string {
+  if (/^(https?:|\/\/|data:)/.test(src)) return src;
+  return withBasePath(`optimized/${src.replace(/^\/+/, '')}.${width}.webp`);
+}
+
 export function formatDate(date: string | Date): string {
   return new Intl.DateTimeFormat('en-US', {
     year: 'numeric',
     month: 'long',
-    day: 'numeric'
+    day: 'numeric',
+    timeZone: 'UTC',
   }).format(new Date(date));
 }
 

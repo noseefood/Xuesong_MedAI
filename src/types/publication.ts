@@ -42,6 +42,7 @@ export interface Publication {
   featured?: boolean;
   selected?: boolean;
   preview?: string;
+  figure?: string;
   summary?: string;
   researchArea: ResearchArea;
   topic: import('@/lib/topics').Topic;

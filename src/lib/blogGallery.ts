@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { parse } from 'smol-toml';
+import { optimizedImage } from './utils';
 
 function joinUrl(...parts: string[]) {
   const url = parts
@@ -17,6 +18,7 @@ export interface BlogGalleryImage {
   src: string;
   /** Optional lightweight thumbnail URL. Falls back to src when missing. */
   thumbSrc?: string;
+  smallSrc?: string;
   filename: string;
   caption: string;
 }
@@ -39,6 +41,7 @@ function isImageFile(name: string) {
 function getDefaultCaption(filename: string) {
   return path
     .basename(filename, path.extname(filename))
+    .replace(/-\d{4}$/, '')
     .replace(/\([^)]*\)/g, '')
     .replace(/[_-]+/g, ' ')
     .replace(/\s+/g, ' ')
@@ -113,12 +116,10 @@ export function getBlogGalleryEntries(publicDirName: string): BlogGalleryEntry[]
           const thumbPath = path.join(publicRoot, `${publicDirName}-thumbs`, folder, thumbFilename);
           if (!fs.existsSync(thumbPath)) return {};
 
+          const thumbSrc = joinUrl(`${publicDirName}-thumbs`, encodeURIComponent(folder), encodeURIComponent(thumbFilename));
           return {
-            thumbSrc: joinUrl(
-              `${publicDirName}-thumbs`,
-              encodeURIComponent(folder),
-              encodeURIComponent(thumbFilename),
-            ),
+            thumbSrc,
+            smallSrc: publicDirName === 'blogs' ? optimizedImage(thumbSrc, 360) : undefined,
           };
         })(),
       }));

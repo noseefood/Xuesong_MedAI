@@ -1,397 +1,186 @@
 'use client';
 
-import { useState, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-// import Image from 'next/image';
-import {
-    MagnifyingGlassIcon,
-    FunnelIcon,
-    CalendarIcon,
-    BookOpenIcon,
-    ClipboardDocumentIcon,
-    DocumentTextIcon
-} from '@heroicons/react/24/outline';
-import { Publication } from '@/types/publication';
-import { PublicationPageConfig } from '@/types/page';
-import { cn } from '@/lib/utils';
+import { useState } from 'react';
+import { ArrowUpRight, ChevronDown, Copy, Search, SlidersHorizontal } from 'lucide-react';
+import type { Publication } from '@/types/publication';
+import type { PublicationPageConfig } from '@/types/page';
 import PageHeader from '@/components/ui/PageHeader';
-import { actionPillClass } from '@/components/ui/ActionPill';
 import TopicMark from '@/components/ui/TopicMark';
-import { TOPICS, TOPIC_ORDER, type Topic } from '@/lib/topics';
+import { TOPIC_ORDER, type Topic } from '@/lib/topics';
+import { Authors, PaperTitle } from './Citation';
 
 interface PublicationsListProps {
-    config: PublicationPageConfig;
-    publications: Publication[];
-    embedded?: boolean;
+  config: PublicationPageConfig;
+  publications: Publication[];
+  embedded?: boolean;
 }
 
-export default function PublicationsList({ config, publications, embedded = false }: PublicationsListProps) {
-    const [searchQuery, setSearchQuery] = useState('');
-    const [selectedYear, setSelectedYear] = useState<number | 'all'>('all');
-    const [selectedType, setSelectedType] = useState<string | 'all'>('all');
-    const [selectedTopic, setSelectedTopic] = useState<Topic | 'all'>('all');
-    const [showFilters, setShowFilters] = useState(false);
-    const [expandedBibtexId, setExpandedBibtexId] = useState<string | null>(null);
-    const [expandedAbstractId, setExpandedAbstractId] = useState<string | null>(null);
+function Bibtex({ text }: { text: string }) {
+  const [message, setMessage] = useState('');
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setMessage('Copied');
+    } catch {
+      setMessage('Select the citation below to copy it manually.');
+    }
+  }
 
-    // Extract unique years and types for filters
-    const years = useMemo(() => {
-        const uniqueYears = Array.from(new Set(publications.map(p => p.year)));
-        return uniqueYears.sort((a, b) => b - a);
-    }, [publications]);
+  return (
+    <div className="paper-details">
+      <div className="mb-3 flex items-center justify-between gap-3 text-sm text-neutral-500">
+        <span role="status">{message}</span>
+        <button type="button" className="flex items-center gap-1 text-accent" onClick={copy}>
+          <Copy size={14} aria-hidden /> Copy
+        </button>
+      </div>
+      <pre>{text}</pre>
+    </div>
+  );
+}
 
-    const types = useMemo(() => {
-        const uniqueTypes = Array.from(new Set(publications.map(p => p.type)));
-        return uniqueTypes.sort();
-    }, [publications]);
+function PublicationEntry({ pub, first }: { pub: Publication; first: boolean }) {
+  const [abstract, setAbstract] = useState(false);
+  const [citation, setCitation] = useState(false);
 
-    // Filter publications
-    const filteredPublications = useMemo(() => {
-        return publications.filter(pub => {
-            const matchesSearch =
-                pub.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                pub.authors.some(author => author.name.toLowerCase().includes(searchQuery.toLowerCase())) ||
-                pub.journal?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                pub.conference?.toLowerCase().includes(searchQuery.toLowerCase());
+  return (
+    <article className="grid grid-cols-[minmax(0,1fr)_26%] items-start gap-x-4 py-6 sm:grid-cols-[25%_minmax(0,1fr)] sm:gap-x-7 sm:py-8">
+      <header className={pub.preview ? 'col-start-1 row-start-1 sm:col-start-2' : 'col-span-2'}>
+        <p className="mb-2 flex items-center gap-3 text-sm font-medium text-neutral-500">
+          <TopicMark topic={pub.topic} />
+          <span className="border-l border-neutral-300 pl-3 tabular-nums">{pub.year}</span>
+        </p>
+        <h2 className="text-[1.3rem] leading-tight font-semibold text-pretty text-primary">
+          <PaperTitle paper={pub} />
+        </h2>
+      </header>
+      {pub.preview && (
+        <a className="col-start-2 row-start-1 mt-1 cursor-zoom-in sm:col-start-1 sm:row-span-2 sm:row-start-1"
+          href={pub.figure || pub.preview} target="_blank" rel="noopener noreferrer"
+          aria-label={`Open full-size figure for ${pub.title}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={pub.preview} alt="" className="paper-preview aspect-4/3 w-full rounded-md border border-neutral-200 bg-white object-contain"
+            width={480} height={360} decoding="async" loading={first ? 'eager' : 'lazy'} />
+        </a>
+      )}
+      <div className={pub.preview ? 'col-span-2 min-w-0 sm:col-span-1 sm:col-start-2' : 'col-span-2 min-w-0'}>
+        <p className="mt-2 leading-snug text-neutral-600"><Authors authors={pub.authors} /></p>
+        <p className="mt-1 text-[.965rem] text-neutral-500 italic">{pub.journal || pub.conference}</p>
+        {pub.description && <p className="mt-3 text-base leading-relaxed">{pub.description}</p>}
 
-            const matchesYear = selectedYear === 'all' || pub.year === selectedYear;
-            const matchesType = selectedType === 'all' || pub.type === selectedType;
-            const matchesTopic = selectedTopic === 'all' || pub.topic === selectedTopic;
+        <div className="paper-actions">
+          {pub.doi && (
+            <a href={`https://doi.org/${pub.doi}`} target="_blank" rel="noopener noreferrer">
+              DOI <ArrowUpRight size={14} aria-hidden />
+            </a>
+          )}
+          {pub.code && (
+            <a href={pub.code} target="_blank" rel="noopener noreferrer">
+              Code <ArrowUpRight size={14} aria-hidden />
+            </a>
+          )}
+          {pub.abstract && (
+            <button type="button" aria-expanded={abstract} onClick={() => setAbstract(!abstract)}>
+              Abstract <ChevronDown size={14} aria-hidden />
+            </button>
+          )}
+          {pub.bibtex && (
+            <button type="button" aria-expanded={citation} onClick={() => setCitation(!citation)}>
+              BibTeX <ChevronDown size={14} aria-hidden />
+            </button>
+          )}
+        </div>
 
-            return matchesSearch && matchesYear && matchesType && matchesTopic;
-        });
-    }, [publications, searchQuery, selectedYear, selectedType, selectedTopic]);
+        {abstract && pub.abstract && (
+          <div className="paper-details paper-abstract">
+            <p>{pub.abstract}</p>
+            {!!pub.keywords?.length && <p className="mt-3 text-sm text-neutral-500">{pub.keywords.join(' · ')}</p>}
+          </div>
+        )}
+        {citation && pub.bibtex && <Bibtex text={pub.bibtex} />}
+      </div>
+    </article>
+  );
+}
 
-    const topicCounts = useMemo(() => {
-        const counts: Record<Topic, number> = { ultrasound: 0, learning: 0, robotics: 0 };
-        publications.forEach((p) => { counts[p.topic] += 1; });
-        return counts;
-    }, [publications]);
+export default function PublicationsList({ config, publications, embedded }: PublicationsListProps) {
+  const [query, setQuery] = useState('');
+  const [year, setYear] = useState('');
+  const [type, setType] = useState('');
+  const [topic, setTopic] = useState<Topic | ''>('');
+  const [showFilters, setShowFilters] = useState(false);
+  const years = [...new Set(publications.map(p => p.year))].sort((a, b) => b - a);
+  const types = [...new Set(publications.map(p => p.type))].sort();
+  const term = query.trim().toLowerCase();
+  const filtered = publications.filter(pub => {
+    if (year && year !== String(pub.year)) return false;
+    if (type && type !== pub.type) return false;
+    if (topic && topic !== pub.topic) return false;
+    if (!term) return true;
+    return [pub.title, pub.journal, pub.conference, pub.doi, ...pub.tags, ...pub.authors.map(a => a.name)]
+      .some(value => value?.toLowerCase().includes(term));
+  });
 
-    return (
-        <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35 }}
-        >
-            <PageHeader title={config.title} description={config.description} embedded={embedded} />
+  function reset() {
+    setQuery('');
+    setYear('');
+    setType('');
+    setTopic('');
+  }
 
-            <div className="mb-5 grid grid-cols-3 border-y fine-divider">
-                <div className="px-1 py-3">
-                    <p className="text-2xl font-serif font-semibold text-primary">{publications.length}</p>
-                    <p className="eyebrow mt-0.5 text-neutral-500">Publications</p>
-                </div>
-                <div className="border-l fine-divider px-4 py-3">
-                    <p className="text-2xl font-serif font-semibold text-primary">{publications.filter((p) => p.selected).length}</p>
-                    <p className="eyebrow mt-0.5 text-neutral-500">Selected</p>
-                </div>
-                <div className="border-l fine-divider px-4 py-3">
-                    <p className="text-2xl font-serif font-semibold text-primary">{years[0] ?? '-'}</p>
-                    <p className="eyebrow mt-0.5 text-neutral-500">Latest year</p>
-                </div>
-            </div>
+  return (
+    <div>
+      <PageHeader title={config.title} description={config.description} embedded={embedded} />
+      <div className="flex items-stretch gap-3">
+        <div className="relative min-w-0 flex-1">
+          <Search className="absolute top-1/2 left-3.5 -translate-y-1/2 text-neutral-500" size={18} aria-hidden />
+          <input type="search" className="search-field" placeholder="Search publications" aria-label="Search publications"
+            value={query} onChange={event => setQuery(event.target.value)} />
+        </div>
+        <button type="button" aria-expanded={showFilters} aria-controls="filters"
+          onClick={() => setShowFilters(!showFilters)} className="filter-button border border-neutral-300">
+          <SlidersHorizontal size={16} aria-hidden /> Filters
+          {(year || type) && <span>({[year, type].filter(Boolean).length})</span>}
+        </button>
+      </div>
+      <div id="filters" hidden={!showFilters} className="mt-4 flex flex-wrap gap-5 rounded-lg bg-neutral-50 p-4">
+        <label className="flex items-center gap-2 text-sm text-neutral-600">
+          Year
+          <select value={year} onChange={event => setYear(event.target.value)} className="rounded border border-neutral-300 bg-background p-1.5 text-base">
+            <option value="">All years</option>
+            {years.map(value => <option key={value} value={value}>{value}</option>)}
+          </select>
+        </label>
+        <label className="flex items-center gap-2 text-sm text-neutral-600">
+          Type
+          <select value={type} onChange={event => setType(event.target.value)} className="rounded border border-neutral-300 bg-background p-1.5 text-base capitalize">
+            <option value="">All types</option>
+            {types.map(value => <option key={value} value={value}>{value.replaceAll('-', ' ')}</option>)}
+          </select>
+        </label>
+      </div>
+      <div className="mt-3 mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap gap-y-1" role="group" aria-label="Filter by topic">
+          <button type="button" className="filter-button" aria-pressed={!topic} onClick={() => setTopic('')}>All</button>
+          {TOPIC_ORDER.map(value => (
+            <button type="button" key={value} className="filter-button" aria-pressed={topic === value}
+              onClick={() => setTopic(topic === value ? '' : value)}>
+              <TopicMark topic={value} />
+            </button>
+          ))}
+        </div>
+        <div className="ml-auto flex gap-4 text-[.92rem] text-neutral-500">
+          {(term || topic || year || type) && <button type="button" onClick={reset} className="text-accent hover:underline">Clear all</button>}
+          <span role="status" className="tabular-nums">
+            {filtered.length} {filtered.length === 1 ? 'paper' : 'papers'}
+          </span>
+        </div>
+      </div>
 
-            {/* Topic legend: the three hues, also a filter */}
-            <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Filter by topic">
-                {TOPIC_ORDER.map((t) => {
-                    const active = selectedTopic === t;
-                    return (
-                        <button
-                            key={t}
-                            type="button"
-                            aria-pressed={active}
-                            onClick={() => setSelectedTopic(active ? 'all' : t)}
-                            className={cn(
-                                'inline-flex items-center gap-2 rounded-full border px-3 py-1 transition-colors duration-200',
-                                active
-                                    ? cn(TOPICS[t].border, 'bg-white dark:bg-neutral-800')
-                                    : 'border-neutral-200 hover:border-neutral-300'
-                            )}
-                        >
-                            <TopicMark topic={t} />
-                            <span className="font-mono text-xs text-neutral-500 tabular-nums">{topicCounts[t]}</span>
-                        </button>
-                    );
-                })}
-            </div>
-
-            {/* Search and Filter Controls */}
-            <div className="mb-8 space-y-4">
-                {/* ... (keep existing controls) ... */}
-                <div className="flex flex-col sm:flex-row gap-4">
-                    <div className="relative flex-grow">
-                        <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-neutral-400" />
-                        <input
-                            type="text"
-                            placeholder="Search publications..."
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 focus:outline-none focus:ring-2 focus:ring-accent-light/60 focus:border-accent-light transition-all duration-200"
-                        />
-                    </div>
-                    <button
-                        onClick={() => setShowFilters(!showFilters)}
-                        className={cn(
-                            "flex items-center justify-center px-4 py-2 rounded-lg border transition-all duration-200",
-                            showFilters
-                                ? "bg-accent text-on-accent border-accent"
-                                : "bg-white dark:bg-neutral-900 border-neutral-200 dark:border-neutral-800 text-neutral-600 hover:border-accent hover:text-accent"
-                        )}
-                    >
-                        <FunnelIcon className="h-5 w-5 mr-2" />
-                        Filters
-                    </button>
-                </div>
-
-                <AnimatePresence>
-                    {showFilters && (
-                        <motion.div
-                            initial={{ opacity: 0, height: 0 }}
-                            animate={{ opacity: 1, height: 'auto' }}
-                            exit={{ opacity: 0, height: 0 }}
-                            className="overflow-hidden"
-                        >
-                            <div className="p-4 bg-neutral-50 dark:bg-neutral-800/50 rounded-lg border border-neutral-200 dark:border-neutral-800 flex flex-wrap gap-6">
-                                {/* Year Filter */}
-                                <div className="space-y-2">
-                                    <label className="text-sm font-medium text-neutral-700 dark:text-neutral-600 flex items-center">
-                                        <CalendarIcon className="h-4 w-4 mr-1" /> Year
-                                    </label>
-                                    <div className="flex flex-wrap gap-2">
-                                        <button
-                                            onClick={() => setSelectedYear('all')}
-                                            className={cn(
-                                                "px-3 py-1 text-xs rounded-full transition-colors",
-                                                selectedYear === 'all'
-                                                    ? "bg-accent text-on-accent"
-                                                    : "bg-white dark:bg-neutral-800 text-neutral-600 hover:bg-neutral-100 dark:hover:bg-neutral-700"
-                                            )}
-                                        >
-                                            All
-                                        </button>
-                                        {years.map(year => (
-                                            <button
-                                                key={year}
-                                                onClick={() => setSelectedYear(year)}
-                                                className={cn(
-                                                    "px-3 py-1 text-xs rounded-full transition-colors",
-                                                    selectedYear === year
-                                                        ? "bg-accent text-on-accent"
-                                                        : "bg-white dark:bg-neutral-800 text-neutral-600 hover:bg-neutral-100 dark:hover:bg-neutral-700"
-                                                )}
-                                            >
-                                                {year}
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                {/* Type Filter */}
-                                <div className="space-y-2">
-                                    <label className="text-sm font-medium text-neutral-700 dark:text-neutral-600 flex items-center">
-                                        <BookOpenIcon className="h-4 w-4 mr-1" /> Type
-                                    </label>
-                                    <div className="flex flex-wrap gap-2">
-                                        <button
-                                            onClick={() => setSelectedType('all')}
-                                            className={cn(
-                                                "px-3 py-1 text-xs rounded-full transition-colors",
-                                                selectedType === 'all'
-                                                    ? "bg-accent text-on-accent"
-                                                    : "bg-white dark:bg-neutral-800 text-neutral-600 hover:bg-neutral-100 dark:hover:bg-neutral-700"
-                                            )}
-                                        >
-                                            All
-                                        </button>
-                                        {types.map(type => (
-                                            <button
-                                                key={type}
-                                                onClick={() => setSelectedType(type)}
-                                                className={cn(
-                                                    "px-3 py-1 text-xs rounded-full capitalize transition-colors",
-                                                    selectedType === type
-                                                        ? "bg-accent text-on-accent"
-                                                        : "bg-white dark:bg-neutral-800 text-neutral-600 hover:bg-neutral-100 dark:hover:bg-neutral-700"
-                                                )}
-                                            >
-                                                {type.replace('-', ' ')}
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-                            </div>
-                        </motion.div>
-                    )}
-                </AnimatePresence>
-            </div>
-
-            {/* Publications Grid */}
-            <div className="space-y-6">
-                {filteredPublications.length === 0 ? (
-                    <div className="text-center py-12 text-neutral-500">
-                        No publications found matching your criteria.
-                    </div>
-                ) : (
-                    filteredPublications.map((pub, index) => (
-                        <motion.div
-                            key={pub.id}
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.25, delay: 0.03 * index }}
-                            className="group border-t fine-divider py-7 first:border-t-0"
-                        >
-                            <div className="flex flex-col md:flex-row gap-5">
-                                {pub.preview && (
-                                    <div className="w-full md:w-44 flex-shrink-0">
-                                        <div className={cn('aspect-video md:aspect-[4/3] relative rounded-sm overflow-hidden bg-white dark:bg-neutral-800 border border-neutral-200 border-t-2', TOPICS[pub.topic].border)}>
-                                            <img
-                                                src={pub.preview}
-                                                alt={pub.title}
-                                                width={720}
-                                                height={540}
-                                                className="object-cover w-full h-full"
-                                                loading={index < 2 ? 'eager' : 'lazy'}
-                                                decoding="async"
-                                            />
-                                        </div>
-                                    </div>
-                                )}
-                                <div className="flex-grow">
-                                    <TopicMark topic={pub.topic} className="mb-2" />
-                                    <h2 className={`${embedded ? "text-lg" : "text-xl"} font-semibold text-primary mb-2 leading-snug transition-colors duration-200 group-hover:text-accent`}>
-                                        {pub.title}
-                                    </h2>
-                                    <p className={`${embedded ? "text-sm" : "text-base"} text-neutral-600 dark:text-neutral-400 mb-2`}>
-                                        {pub.authors.map((author, idx) => (
-                                            <span key={idx}>
-                                                <span className={`${author.isHighlighted ? 'font-semibold text-gold' : ''} ${author.isCoAuthor ? `underline underline-offset-4 ${author.isHighlighted ? 'decoration-gold' : 'decoration-neutral-400'}` : ''}`}>
-                                                    {author.name}
-                                                </span>
-                                                {author.isCorresponding && (
-                                                    <sup className={`ml-0 ${author.isHighlighted ? 'text-gold' : 'text-neutral-600 dark:text-neutral-400'}`}>†</sup>
-                                                )}
-                                                {idx < pub.authors.length - 1 && ', '}
-                                            </span>
-                                        ))}
-                                    </p>
-                                    <p className="text-sm font-medium text-neutral-700 dark:text-neutral-500 mb-3">
-                                        {pub.journal || pub.conference} {pub.year}
-                                    </p>
-
-                                    {(pub.conference || pub.journal || pub.keywords?.length || pub.tags?.length) && (
-                                        <div className="mb-3 flex flex-wrap gap-1.5">
-                                            {(pub.conference || pub.journal) && (
-                                                <span className="rounded-sm border border-neutral-300 px-2 py-0.5 text-xs font-medium text-neutral-600">
-                                                    {pub.conference || pub.journal}
-                                                </span>
-                                            )}
-                                            {(pub.keywords ?? pub.tags ?? []).slice(0, 3).map((tag) => (
-                                                <span key={tag} className="rounded-full border border-neutral-200 px-2.5 py-0.5 text-xs text-neutral-500">
-                                                    {tag}
-                                                </span>
-                                            ))}
-                                        </div>
-                                    )}
-
-                                    {pub.description && (
-                                        <p className="text-sm text-neutral-600 dark:text-neutral-500 mb-4 line-clamp-3">
-                                            {pub.description}
-                                        </p>
-                                    )}
-
-                                    <div className="flex flex-wrap gap-2 mt-auto">
-                                        {pub.doi && (
-                                            <a
-                                                href={`https://doi.org/${pub.doi}`}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className={actionPillClass()}
-                                            >
-                                                DOI
-                                            </a>
-                                        )}
-                                        {pub.code && (
-                                            <a
-                                                href={pub.code}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className={actionPillClass()}
-                                            >
-                                                Code
-                                            </a>
-                                        )}
-                                        {pub.abstract && (
-                                            <button
-                                                onClick={() => setExpandedAbstractId(expandedAbstractId === pub.id ? null : pub.id)}
-                                                className={cn(
-                                                    actionPillClass(expandedAbstractId === pub.id)
-                                                )}
-                                            >
-                                                <DocumentTextIcon className="h-3 w-3 mr-1.5" />
-                                                Abstract
-                                            </button>
-                                        )}
-                                        {pub.bibtex && (
-                                            <button
-                                                onClick={() => setExpandedBibtexId(expandedBibtexId === pub.id ? null : pub.id)}
-                                                className={cn(
-                                                    actionPillClass(expandedBibtexId === pub.id)
-                                                )}
-                                            >
-                                                <BookOpenIcon className="h-3 w-3 mr-1.5" />
-                                                BibTeX
-                                            </button>
-                                        )}
-                                    </div>
-
-                                    <AnimatePresence>
-                                        {expandedAbstractId === pub.id && pub.abstract ? (
-                                            <motion.div
-                                                key="abstract"
-                                                initial={{ opacity: 0, height: 0 }}
-                                                animate={{ opacity: 1, height: 'auto' }}
-                                                exit={{ opacity: 0, height: 0 }}
-                                                className="overflow-hidden mt-4"
-                                            >
-                                                <div className="bg-neutral-50 dark:bg-neutral-800 rounded-lg p-4 border border-neutral-200 dark:border-neutral-700">
-                                                    <p className="text-sm text-neutral-600 dark:text-neutral-500 leading-relaxed">
-                                                        {pub.abstract}
-                                                    </p>
-                                                </div>
-                                            </motion.div>
-                                        ) : null}
-                                        {expandedBibtexId === pub.id && pub.bibtex ? (
-                                            <motion.div
-                                                key="bibtex"
-                                                initial={{ opacity: 0, height: 0 }}
-                                                animate={{ opacity: 1, height: 'auto' }}
-                                                exit={{ opacity: 0, height: 0 }}
-                                                className="overflow-hidden mt-4"
-                                            >
-                                                <div className="relative bg-neutral-50 dark:bg-neutral-800 rounded-lg p-4 border border-neutral-200 dark:border-neutral-700">
-                                                    <pre className="text-xs text-neutral-600 dark:text-neutral-500 overflow-x-auto whitespace-pre-wrap font-mono">
-                                                        {pub.bibtex}
-                                                    </pre>
-                                                    <button
-                                                        onClick={() => {
-                                                            navigator.clipboard.writeText(pub.bibtex || '');
-                                                            // Optional: Show copied feedback
-                                                        }}
-                                                        className="absolute top-2 right-2 p-1.5 rounded-md bg-white dark:bg-neutral-700 text-neutral-500 hover:text-accent shadow-sm border border-neutral-200 dark:border-neutral-600 transition-colors"
-                                                        title="Copy to clipboard"
-                                                    >
-                                                        <ClipboardDocumentIcon className="h-4 w-4" />
-                                                    </button>
-                                                </div>
-                                            </motion.div>
-                                        ) : null}
-                                    </AnimatePresence>
-                                </div>
-                            </div>
-                        </motion.div>
-                    ))
-                )}
-            </div>
-        </motion.div>
-    );
+      <div className="divide-y divide-neutral-200 border-t border-neutral-200">
+        {filtered.length === 0 && <p className="py-9 text-neutral-600">No matching publications. Try another keyword or clear the filters.</p>}
+        {filtered.map((pub, index) => <PublicationEntry key={pub.id} pub={pub} first={index === 0} />)}
+      </div>
+    </div>
+  );
 }

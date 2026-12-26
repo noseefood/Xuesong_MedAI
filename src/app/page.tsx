@@ -151,26 +151,21 @@ export default function Home() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 bg-background min-h-screen">
-      {/* Main Content Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
-
-        {/* Left Column - Profile */}
-        <div className="lg:col-span-1">
+    <div className="site-width page-space">
+      <div className="home-layout">
+        <aside className="min-w-0">
           <Profile
             author={config.author}
             social={config.social}
             features={config.features}
             researchInterests={researchInterests}
           />
-        </div>
-
-        {/* Right Column - Content */}
-        <div className="lg:col-span-2 space-y-8">
+        </aside>
+        <div className="home-content min-w-0">
           <ResearchStatement />
 
           {pagesToShow.map((page) => (
-            <section key={page.id} id={page.id} className="scroll-mt-24 space-y-8">
+            <section key={page.id} id={page.id} className="space-y-9 md:space-y-11">
               {page.type === 'about' && page.sections.map((section: SectionConfig) => {
                 switch (section.type) {
                   case 'markdown':

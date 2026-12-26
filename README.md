@@ -109,7 +109,11 @@ Current hover behavior:
 - Hover avatar: `public/icons/xuesong_icon_US.png`
 - Logic location: `src/components/home/Profile.tsx`
 
-Research interests are read from `content/about.toml` and displayed as small chips.
+Research interests come from `content/about.toml`. They appear as a list on desktop and expand on tap on smaller screens.
+
+The site opens in Light mode. Choosing Light, Dark or System in the header saves the preference in the browser when local storage is available.
+
+`npm run dev` and `npm run build` run `scripts/prepare-images.mjs` to prepare WebP sizes for the profile and thumbnails. They write to the ignored `public/optimized/` directory and leave the originals intact. Restart the dev server after changing the source images.
 
 ## Publications
 
@@ -140,7 +144,7 @@ Preview image rules:
 preview={my_preview.png}
 ```
 
-The site automatically serves it as:
+For a lighter listing, add a matching JPEG such as `public/publications-thumbs/my_preview.jpg`. The build generates a WebP thumbnail. Clicking it opens the original figure at
 
 ```text
 /Xuesong_MedAI/publications/my_preview.png
@@ -210,8 +214,8 @@ The gallery automatically:
 
 - Groups images by folder
 - Shows the newest date folder first
-- Uses the first image in each group as a larger featured tile
-- Uses lightweight thumbnails from `public/blogs-thumbs/` when available
+- Uses a larger first tile for groups of four or more photos
+- Loads groups as they approach the viewport and uses small WebP copies of the supplied thumbnails
 - Opens images in a lightbox
 - Supports previous/next buttons
 - Supports keyboard left/right and `Esc`
@@ -296,11 +300,10 @@ Notes and references go here.
 
 Study page rules:
 
-- Each `*.md` file becomes one note.
-- The title is read from the first `# H1`; otherwise the filename is used.
-- The thumbnail is the first Markdown image in the note.
-- Clicking a note opens a reading modal.
-- Desktop view includes a lightweight notebook summary panel.
+- Each `*.md` file except `README.md` becomes one note.
+- The first `# H1` supplies the title. The first nonempty line or filename serves as a fallback.
+- The first Markdown image supplies an optional thumbnail.
+- Search covers titles and full text. Opening a note loads the Markdown reader, including table support.
 
 Recommended image location:
 
