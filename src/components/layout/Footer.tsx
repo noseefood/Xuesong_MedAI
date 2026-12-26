@@ -10,12 +10,7 @@ export default function Footer({ lastUpdated }: FooterProps) {
   return (
     <footer className="border-t border-neutral-200 bg-neutral-50">
       <div className="site-width flex flex-wrap items-center justify-between gap-5 py-6 text-sm text-neutral-500">
-        <div>
-          {lastUpdated && <p>Last updated {lastUpdated}</p>}
-          <a className="hover:text-accent" href="https://github.com/xyjoey/PRISM" target="_blank" rel="noopener noreferrer">
-            Built with PRISM
-          </a>
-        </div>
+        {lastUpdated && <p>Last updated {lastUpdated}</p>}
         <a className="visitor-map" href="https://mapmyvisitors.com/web/1c1gv" target="_blank" rel="noopener noreferrer">
           <span>Visitor map ↗</span>
           {/* This live map comes from the visitor counter, outside the static export. */}
