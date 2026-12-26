@@ -339,6 +339,7 @@ content/cv.md
 ## Card Pages
 
 Card pages are useful for services, awards, projects, or compact lists.
+Use a string for a short `subtitle` or an array of names to keep each venue together across line breaks.
 
 Example:
 
@@ -349,8 +350,8 @@ description = "Academic and professional service."
 
 [[items]]
 title = "Reviewer"
-subtitle = "MICCAI"
-date = "2025"
+subtitle = ["MICCAI", "npj Digital Medicine"]
+date = "2026"
 content = "Reviewed papers on medical imaging and robotics."
 tags = ["Review", "Medical Imaging"]
 ```

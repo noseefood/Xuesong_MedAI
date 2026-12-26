@@ -76,7 +76,7 @@ export default function Profile({ author, social, features, researchInterests }:
             alt={author.name} width={496} height={496} fetchPriority="high"
             src={avatar}
             srcSet={avatar.startsWith('/') && !avatar.startsWith('//') ? `${optimizedImage(author.avatar, 224)} 224w, ${optimizedImage(author.avatar, 496)} 496w` : undefined}
-            sizes="(max-width: 639px) 25vw, (max-width: 899px) 144px, 248px"
+            sizes="(max-width: 639px) clamp(4.5rem, 21vw, 5.5rem), (max-width: 767px) 6.5rem, (max-width: 899px) 7rem, 13rem"
           />
           {hovered && (
             // eslint-disable-next-line @next/next/no-img-element

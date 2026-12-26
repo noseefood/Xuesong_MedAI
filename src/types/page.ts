@@ -16,7 +16,7 @@ export interface TextPageConfig extends BasePageConfig {
 
 export interface CardItem {
     title: string;
-    subtitle?: string;
+    subtitle?: string | string[];
     date?: string;
     content?: string;
     tags?: string[];

@@ -348,6 +348,7 @@ content/cv.md
 ## Card 页面
 
 Card 页面适合 services、awards、projects 或紧凑列表。
+`subtitle` 可以填一段文字。列出多个会议或期刊时，用数组可以让每个名称整体换行。
 
 示例：
 
@@ -358,8 +359,8 @@ description = "Academic and professional service."
 
 [[items]]
 title = "Reviewer"
-subtitle = "MICCAI"
-date = "2025"
+subtitle = ["MICCAI", "npj Digital Medicine"]
+date = "2026"
 content = "Reviewed papers on medical imaging and robotics."
 tags = ["Review", "Medical Imaging"]
 ```
