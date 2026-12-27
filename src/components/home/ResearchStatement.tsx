@@ -1,4 +1,5 @@
 import { withBasePath } from '@/lib/utils';
+import UltrasoundScan from './UltrasoundScan';
 
 export default function ResearchStatement() {
   return (
@@ -14,10 +15,13 @@ export default function ResearchStatement() {
           I develop perception, planning, and learning methods for <span className="whitespace-nowrap">ultrasound-guided</span> imaging and intervention.
         </p>
       </div>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="robot-sketch" width={640} height={585} decoding="async"
-        src={withBasePath('icons/robotic-ultrasound.webp')}
-        alt="A Franka Research 3 arm with an ultrasound probe mounted to its wrist." />
+      <figure className="robot-sketch">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img width={640} height={585} decoding="async"
+          src={withBasePath('icons/robotic-ultrasound.webp')}
+          alt="A Franka Research 3 arm with an ultrasound probe mounted to its wrist." />
+        <UltrasoundScan />
+      </figure>
     </section>
   );
 }
