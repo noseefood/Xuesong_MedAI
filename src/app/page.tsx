@@ -20,6 +20,7 @@ import { BasePageConfig, PublicationPageConfig, TextPageConfig, CardPageConfig, 
 // Define types for section config
 interface SectionConfig {
   id: string;
+  hidden?: boolean;
   type: 'markdown' | 'publications' | 'list';
   title?: string;
   source?: string;
@@ -48,7 +49,7 @@ export default function Home() {
 
   // Helper function to process sections (for about page)
   const processSections = (sections: SectionConfig[]) => {
-    return sections.map((section: SectionConfig) => {
+    return sections.filter(section => !section.hidden).map(section => {
       switch (section.type) {
         case 'markdown':
           return {

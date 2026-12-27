@@ -99,6 +99,8 @@ enable_one_page_mode = false
 - `publications`：从 `content/publications.bib` 中显示 selected publications
 - `list`：从 TOML 列表中读取内容，例如 `content/news.toml`
 
+在对应的 `[[sections]]` 下添加 `hidden = true` 可以暂时隐藏该栏目。删除这一行即可恢复显示。
+
 如果要修改主页个人介绍，一般编辑 `content/about.toml` 中引用的 Markdown 文件，通常是 `content/bio.md`。
 
 ## 个人信息栏
@@ -308,11 +310,12 @@ Notes and references go here.
 
 Study 页面规则：
 
-- 除 `README.md` 外，每个 `*.md` 文件生成一篇笔记。
+- 列表会跳过 `README.md`。中文笔记和同名的英文译文（例如 `diffusion.md` 和 `diffusion.en.md`）合并为一篇。
+- 两版的标题、段落、表格和代码块应一一对应，方便切换语言时保留阅读位置。
 - 标题优先读取第一个 `# H1`，其次取首个非空行或文件名。
 - 笔记有配图时，用第一张 Markdown 图片作缩略图。
 - 列表摘要取正文第一段。
-- 可搜索标题和正文。打开笔记时再加载 Markdown 阅读器，支持表格。
+- 搜索覆盖中英文标题和正文。列表和阅读器默认显示中文，浏览器会记住上次选择的语言。
 
 推荐图片存放位置：
 

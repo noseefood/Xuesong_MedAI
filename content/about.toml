@@ -3,10 +3,10 @@ title = "About"
 
 [profile]
 research_interests = [
-  "Ultrafast Ultrasound Imaging",
   "Machine Learning",
   "Medical Image Analysis",
-  "Intelligent Medical Robotics"
+  "Intelligent Medical Robotics",
+  "Ultrafast Ultrasound Imaging"
 ]
 
 [[sections]]
@@ -24,6 +24,7 @@ limit = 5
 
 [[sections]]
 id = "news"
+hidden = true
 type = "list"
 title = "News"
 source = "news.toml"

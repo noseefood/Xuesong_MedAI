@@ -94,6 +94,8 @@ Common section types:
 - `publications`: shows selected publications from `content/publications.bib`
 - `list`: shows items from a TOML list such as `content/news.toml`
 
+Set `hidden = true` in a `[[sections]]` block to hide that section temporarily. Remove the setting to show it again.
+
 To edit the main biography, update the Markdown file referenced by `content/about.toml`, usually `content/bio.md`.
 
 ## Profile Panel
@@ -299,11 +301,12 @@ Notes and references go here.
 
 Study page rules:
 
-- Each `*.md` file except `README.md` becomes one note.
+- The index includes Markdown notes and skips `README.md`. A Chinese note such as `diffusion.md` and its English translation `diffusion.en.md` share one entry.
+- Keep headings, paragraphs, tables, and code blocks in the same order in both files so the reader can keep its place when switching languages.
 - The first `# H1` supplies the title. The first nonempty line or filename serves as a fallback.
 - The first Markdown image supplies an optional thumbnail.
 - The first paragraph supplies the preview text.
-- Search covers titles and full text. Opening a note loads the Markdown reader, including table support.
+- Search covers both languages. The list and reader default to Chinese and remember the last language selected in this browser.
 
 Recommended image location:
 

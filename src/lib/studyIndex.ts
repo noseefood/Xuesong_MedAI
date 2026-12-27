@@ -2,16 +2,18 @@ import fs from 'fs';
 import path from 'path';
 import { generateSlug } from '@/lib/utils';
 
-export interface StudyEntry {
-  slug: string;
+export interface StudyText {
   title: string;
-  /** Optional first image in markdown */
   thumbnail?: string;
-  /** Full markdown content for modal rendering */
   content: string;
-  /** ISO date string derived from file mtime */
-  updatedAt: string;
   excerpt?: string;
+  lang?: 'zh' | 'en';
+}
+
+export interface StudyEntry extends StudyText {
+  slug: string;
+  updatedAt: string;
+  english?: StudyText;
 }
 
 const MD_IMAGE_RE = /!\[[^\]]*\]\(([^)]+)\)/;
@@ -56,38 +58,45 @@ function extractExcerpt(md: string): string | undefined {
   return cleaned.length > 180 ? `${cleaned.slice(0, 180)}…` : cleaned;
 }
 
-/**
- * Reads markdown files under /content/<directory> and returns topic entries.
- */
+function readText(filePath: string, fallback: string, lang?: StudyText['lang']): StudyText {
+  const content = fs.readFileSync(filePath, 'utf8');
+  return {
+    title: extractTitle(content, fallback),
+    content,
+    lang,
+    excerpt: extractExcerpt(content),
+    thumbnail: extractFirstImage(content),
+  };
+}
+
+// Pair a note with its optional .en.md translation without duplicating search results.
 export function getStudyEntries(directory: string): StudyEntry[] {
   const contentRoot = path.join(process.cwd(), 'content');
   const dirPath = path.join(contentRoot, directory);
   if (!fs.existsSync(dirPath)) return [];
 
-  const files = fs
-    .readdirSync(dirPath, { withFileTypes: true })
-    .filter((d) => d.isFile() && /\.md$/i.test(d.name) && !/^readme\.md$/i.test(d.name))
-    .map((d) => d.name);
+  const pairs = new Map<string, { original?: string; english?: string }>();
+  for (const file of fs.readdirSync(dirPath, { withFileTypes: true })) {
+    if (!file.isFile() || !/\.md$/i.test(file.name)) continue;
+    const base = file.name.replace(/(?:\.en)?\.md$/i, '');
+    if (/^readme$/i.test(base)) continue;
+    const pair = pairs.get(base) ?? {};
+    const key = /\.en\.md$/i.test(file.name) ? 'english' : 'original';
+    pair[key] = path.join(dirPath, file.name);
+    pairs.set(base, pair);
+  }
 
-  const entries: StudyEntry[] = files
-    .map((filename) => {
-      const filePath = path.join(dirPath, filename);
-      const md = fs.readFileSync(filePath, 'utf-8');
-      const stat = fs.statSync(filePath);
-      const base = filename.replace(/\.md$/i, '');
-      const title = extractTitle(md, base);
-      const slug = generateSlug(base);
-
-      return {
-        slug,
-        title,
-        thumbnail: extractFirstImage(md),
-        content: md,
-        updatedAt: stat.mtime.toISOString(),
-        excerpt: extractExcerpt(md),
-      };
-    })
-    .sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0));
-
-  return entries;
+  const entries: StudyEntry[] = [];
+  for (const [base, { original, english }] of pairs) {
+    const source = original ?? english;
+    if (!source) continue;
+    const lang = !original ? 'en' : english ? 'zh' : undefined;
+    entries.push({
+      ...readText(source, base, lang),
+      slug: generateSlug(base),
+      updatedAt: fs.statSync(source).mtime.toISOString(),
+      english: original && english ? readText(english, base, 'en') : undefined,
+    });
+  }
+  return entries.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }

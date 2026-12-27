@@ -1,23 +1,17 @@
 type = "card"
 title = "Services"
-description = "Peer review in robotics, medical imaging, and computer vision."
 
+# Review history
+# 2026  MICCAI, ICRA, IROS, WACV, npj Digital Medicine, Ultrasonics
+# 2025  TRO, TBME, TMRB, RAL, MICCAI
+# 2024  RAL, IROS
+# 2023  IROS
 [[items]]
 title = "Reviewer"
-subtitle = ["MICCAI", "ICRA", "IROS", "WACV", "npj Digital Medicine", "Ultrasonics"]
-date = "2026"
+date = "2023–2026"
+content = "I have reviewed papers for MICCAI, ICRA, IROS, and WACV, as well as for *npj Digital Medicine*, *Ultrasonics*, and the IEEE journals *T-RO*, *TBME*, *T-MRB*, and *RA-L*."
 
 [[items]]
-title = "Reviewer"
-subtitle = ["TRO", "TBME", "TMRB", "RAL", "MICCAI"]
-date = "2025"
-
-[[items]]
-title = "Reviewer"
-subtitle = ["RAL", "IROS"]
-date = "2024"
-
-[[items]]
-title = "Reviewer"
-subtitle = ["IROS"]
-date = "2023"
+title = "Organizer"
+date = "June 2026"
+content = "I served as a student organizer for the [4th\u00A0Workshop on Robot-Assisted Medical Imaging\u00A0(RAMI)](https://sites.google.com/view/rami-icra-2026-workshop) at ICRA\u00A02026 in Vienna, Austria."

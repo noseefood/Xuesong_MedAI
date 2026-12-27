@@ -1,5 +1,6 @@
 import type { CardPageConfig } from '@/types/page';
 import PageHeader from '@/components/ui/PageHeader';
+import Markdown from '@/components/ui/Markdown';
 
 export default function CardPage({ config, embedded }: { config: CardPageConfig; embedded?: boolean }) {
   return (
@@ -7,10 +8,12 @@ export default function CardPage({ config, embedded }: { config: CardPageConfig;
       <PageHeader title={config.title} description={config.description} embedded={embedded} />
       <ul className="divide-y divide-neutral-200 border-y border-neutral-200">
         {config.items.map((item, index) => (
-          <li key={index} className="flex items-baseline gap-5 py-5 sm:gap-8 sm:py-6 lg:gap-12">
-            {item.date && <span className="shrink-0 text-base font-medium text-accent tabular-nums">{item.date}</span>}
-            <div className="grid min-w-0 grow items-baseline gap-x-6 gap-y-1 sm:grid-cols-[7rem_1fr] lg:grid-cols-[9rem_1fr]">
-              <h2 className="font-serif text-[1.35rem] font-medium text-primary sm:text-2xl">{item.title}</h2>
+          <li key={index} className="grid items-baseline gap-3 py-6 sm:grid-cols-[9rem_1fr] sm:gap-8 sm:py-8 lg:grid-cols-[11rem_1fr]">
+            <div className="flex items-baseline justify-between gap-3 sm:block">
+              <h2 className="font-serif text-2xl font-medium text-primary sm:text-[1.65rem]">{item.title}</h2>
+              {item.date && <span className="block text-[.95rem] whitespace-nowrap text-neutral-500 tabular-nums sm:mt-1">{item.date}</span>}
+            </div>
+            <div className="min-w-0 space-y-2 text-pretty [&_em]:inline-block">
               {item.subtitle && (
                 <p className="text-[1.05rem] leading-relaxed text-balance text-neutral-600 sm:text-lg">
                   {Array.isArray(item.subtitle) ? item.subtitle.map((name, i, names) => (
@@ -21,8 +24,8 @@ export default function CardPage({ config, embedded }: { config: CardPageConfig;
                   )) : item.subtitle}
                 </p>
               )}
-              {item.content && <p className="leading-relaxed sm:col-span-2">{item.content}</p>}
-              {item.tags && <p className="text-sm text-neutral-500 sm:col-span-2">{item.tags.join(' · ')}</p>}
+              {item.content && <Markdown content={item.content} />}
+              {item.tags && <p className="text-sm text-neutral-500">{item.tags.join(' · ')}</p>}
             </div>
           </li>
         ))}
