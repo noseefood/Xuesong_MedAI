@@ -66,7 +66,7 @@ export default function Navigation({ items, siteTitle, enableOnePageMode }: Navi
     >
       <div className="site-width flex h-16 items-center gap-2 md:h-[4.75rem]">
         <Link href="/" prefetch={false} onClick={() => setOpen(false)} className="wordmark mr-auto">
-          <svg width="33" height="33" viewBox="0 0 36 36" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <svg width="33" height="33" viewBox="0 0 36 36" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M12 3.5a11 11 0 0 0 12 0M12 8a14 14 0 0 0 12 0l10 17a26 26 0 0 1-32 0Z" />
             <path d="M9.8 15c5.8 4 10.6-2 17-.6M7.4 19.5c8.8 4.7 12.1-3.8 22.2-.2M5 23.8c10.2 6.7 16-4.1 26.4-.2" strokeWidth="1.35" />
           </svg>

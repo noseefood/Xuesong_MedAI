@@ -86,7 +86,7 @@ export default function Profile({ author, social, features, researchInterests }:
         </div>
 
         <div className="identity">
-          <h1 className="font-serif font-semibold tracking-tight text-primary">{author.name}</h1>
+          <h1 className="font-serif font-[560] tracking-tight text-primary">{author.name}</h1>
           <p className="font-medium text-accent">{author.title}</p>
           <p className="text-neutral-600">{author.institution}</p>
         </div>
